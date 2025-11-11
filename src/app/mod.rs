@@ -91,6 +91,14 @@ pub(crate) struct Cli {
     #[arg(short = 'm', long, value_name = "MULTIPLIER")]
     pub unit_multiplier: Option<f64>,
 
+    /// Comma-separated list of factions to apply the unit multiplier to.
+    ///
+    /// If not provided, the multiplier will be applied to all factions.
+    ///
+    /// Supported only in: Warhammer 3, Three Kingdoms.
+    #[arg(long, value_name = "FACTIONS", value_delimiter = ',')]
+    pub unit_multiplier_factions: Option<Vec<String>>,
+
     /// EXPERIMENTAL
     ///
     /// It tries to rebalance your load order around the overhaul you specify.

@@ -838,12 +838,14 @@ pub fn prepare_unit_multiplier(cli: &Cli, game: &GameInfo, reserved_pack: &mut P
 
         info!("- Apply unit multiplier (if the game supports it) of: {}.", multiplier);
 
+        let factions = cli.unit_multiplier_factions.as_ref();
+
         match game.key() {
             KEY_PHARAOH_DYNASTIES |
             KEY_PHARAOH => Ok(()),
-            KEY_WARHAMMER_3 => warhammer_3::prepare_unit_multiplier(game, reserved_pack, vanilla_pack, modded_pack, schema, multiplier),
+            KEY_WARHAMMER_3 => warhammer_3::prepare_unit_multiplier(game, reserved_pack, vanilla_pack, modded_pack, schema, multiplier, factions),
             KEY_TROY => Ok(()),
-            KEY_THREE_KINGDOMS => three_kingdoms::prepare_unit_multiplier(game, reserved_pack, vanilla_pack, modded_pack, schema, multiplier),
+            KEY_THREE_KINGDOMS => three_kingdoms::prepare_unit_multiplier(game, reserved_pack, vanilla_pack, modded_pack, schema, multiplier, factions),
             KEY_WARHAMMER_2 |
             KEY_WARHAMMER |
             KEY_THRONES_OF_BRITANNIA |

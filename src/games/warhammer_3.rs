@@ -205,7 +205,8 @@ pub fn prepare_siege_attacker_removal(game: &GameInfo, reserved_pack: &mut Pack,
     Ok(())
 }
 
-pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanilla_pack: &mut Pack, modded_pack: &mut Pack, schema: &Schema, unit_multiplier: f64) -> Result<()> {
+
+pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanilla_pack: &mut Pack, modded_pack: &mut Pack, schema: &Schema, unit_multiplier: f64, factions: Option<&Vec<String>>) -> Result<()> {
 
     let mut kv_rules = vanilla_pack.files_by_path(&ContainerPath::Folder("db/_kv_rules_tables/".to_string()), true)
         .into_iter()
@@ -395,6 +396,13 @@ pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanill
             for row in data.data().iter() {
                 if let Some(key_column) = key_column {
                     if let Some(DecodedData::StringU8(key_value)) = row.get(key_column).cloned() {
+                        // Skip units from factions not in the selected list
+                        if let Some(faction_list) = factions {
+                            if !faction_list.iter().any(|f| key_value.contains(f)) {
+                                continue;
+                            }
+                        }
+
                         let mut is_engine = false;
 
                         // Artillery pieces, chariots and weird units.
@@ -435,6 +443,7 @@ pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanill
 
             for row in data.data_mut() {
 
+                
                 // General unit size.
                 if let Some(num_men_column) = num_men_column {
                     if let Some(caste_column) = caste_column {
@@ -443,6 +452,13 @@ pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanill
                             // Store single entity units to increase their health later.
                             if let Some(land_unit_column) = land_unit_column {
                                 if let Some(DecodedData::StringU8(land_unit_value)) = row.get(land_unit_column).cloned() {
+                                    // Skip units from factions not in the selected list
+                                    if let Some(faction_list) = factions {
+                                        if !faction_list.iter().any(|f| land_unit_value.contains(f)) {
+                                            continue;
+                                        }
+                                    }
+
                                     if let Some(DecodedData::StringU8(caste_value)) = row.get(caste_column).cloned() {
                                         if let Some(DecodedData::Boolean(hitpoins_in_campaign_value)) = row.get(use_hitpoints_in_campaign_column).cloned() {
                                             if let Some(DecodedData::I32(num_men_value)) = row.get_mut(num_men_column) {
@@ -504,6 +520,13 @@ pub fn prepare_unit_multiplier(game: &GameInfo, reserved_pack: &mut Pack, vanill
                 // For engines with mounts (chariots) the calculatuion is different. We only need to increase engines, as mounts is mounts per-engine.
                 if let Some(key_column) = key_column {
                     if let Some(DecodedData::StringU8(key_value)) = row.get(key_column).cloned() {
+                        // Skip units from factions not in the selected list
+                        if let Some(faction_list) = factions {
+                            if !faction_list.iter().any(|f| key_value.contains(f)) {
+                                continue;
+                            }
+                        }
+
                         let is_single_entity = single_entity_units.contains(&key_value);
                         let mut is_engine = false;
 
